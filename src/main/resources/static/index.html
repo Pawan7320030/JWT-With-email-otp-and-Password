@@ -1,0 +1,679 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
+    <title>Admin Panel | Light Theme Secure Access</title>
+    <!-- Google Fonts & Font Awesome Icons -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:opsz,wght@14..32,300;14..32,400;14..32,500;14..32,600;14..32,700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Inter', sans-serif;
+            /* LIGHT THEME: soft gradient from mist to white, no dark colors */
+            background: linear-gradient(135deg, #eef2ff 0%, #f9fafb 100%);
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 1.5rem;
+        }
+
+        /* Main Container – light, clean card style */
+        .app-container {
+            width: 100%;
+            max-width: 500px;
+            background: #ffffff;
+            border-radius: 2rem;
+            box-shadow: 0 20px 35px -10px rgba(0, 0, 0, 0.08), 0 0 0 1px rgba(0, 0, 0, 0.02);
+            padding: 1.8rem;
+            transition: all 0.3s ease;
+        }
+
+        /* Dashboard card (wider for logged in) */
+        .dashboard-card {
+            max-width: 550px;
+            text-align: center;
+        }
+
+        /* Header */
+        .header {
+            text-align: center;
+            margin-bottom: 1.8rem;
+        }
+
+        .header h1 {
+            color: #0f2b3d;      /* deep slate, not black */
+            font-size: 1.8rem;
+            font-weight: 700;
+            letter-spacing: -0.3px;
+        }
+
+        .header p {
+            color: #4a5b6e;
+            font-size: 0.9rem;
+            margin-top: 0.5rem;
+        }
+
+        /* Tabs – light background, subtle borders */
+        .tabs {
+            display: flex;
+            gap: 0.5rem;
+            background: #f1f5f9;
+            border-radius: 3rem;
+            padding: 0.25rem;
+            margin-bottom: 1.5rem;
+            border: 1px solid #e2e8f0;
+        }
+
+        .tab-btn {
+            flex: 1;
+            background: transparent;
+            border: none;
+            padding: 0.7rem;
+            font-weight: 600;
+            font-size: 0.95rem;
+            border-radius: 2rem;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            color: #334155;
+        }
+
+        .tab-btn.active {
+            background: #3b82f6;
+            color: white;
+            box-shadow: 0 4px 10px rgba(59, 130, 246, 0.2);
+        }
+
+        .tab-btn:hover:not(.active) {
+            background: #e0e7ff;
+            color: #1e40af;
+            transform: translateY(-1px);
+        }
+
+        /* Forms & Cards – pure white, light border */
+        .form-card, .dashboard-card {
+            background: #ffffff;
+            border-radius: 1.5rem;
+            padding: 1.5rem;
+            box-shadow: 0 8px 20px rgba(0, 0, 0, 0.03), 0 1px 2px rgba(0, 0, 0, 0.05);
+            border: 1px solid #eef2f6;
+        }
+
+        .form-group {
+            margin-bottom: 1.2rem;
+        }
+
+        label {
+            display: block;
+            margin-bottom: 0.4rem;
+            font-size: 0.85rem;
+            font-weight: 600;
+            color: #1e2a3a;
+        }
+
+        input {
+            width: 100%;
+            padding: 0.8rem 1rem;
+            background: #ffffff;
+            border: 1px solid #e2e8f0;
+            border-radius: 1rem;
+            font-size: 0.95rem;
+            color: #0f172a;
+            transition: all 0.2s;
+            outline: none;
+        }
+
+        input:focus {
+            border-color: #3b82f6;
+            box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.15);
+        }
+
+        /* Base button styles – fresh primary blue */
+        button {
+            background: #3b82f6;
+            color: white;
+            border: none;
+            padding: 0.8rem;
+            width: 100%;
+            border-radius: 1.2rem;
+            font-weight: 600;
+            font-size: 0.95rem;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            margin-top: 0.5rem;
+        }
+
+        button:hover:not(.secondary-btn):not(.toggle-login-btn):not(.logout-btn) {
+            background: #2563eb;
+            transform: translateY(-1px);
+            box-shadow: 0 6px 14px rgba(37, 99, 235, 0.25);
+        }
+
+        .secondary-btn {
+            background: #f1f5f9;
+            color: #1e293b;
+            border: 1px solid #e2e8f0;
+            margin-top: 0;
+        }
+
+        .secondary-btn:hover {
+            background: #e6edf5;
+            transform: translateY(-1px);
+            color: #0f172a;
+            box-shadow: none;
+        }
+
+        .toggle-login {
+            display: flex;
+            gap: 0.8rem;
+            margin-bottom: 1.2rem;
+            background: #f8fafc;
+            border-radius: 2rem;
+            padding: 0.2rem;
+            border: 1px solid #eef2ff;
+        }
+
+        .toggle-login-btn {
+            background: transparent;
+            color: #475569;
+            padding: 0.5rem;
+            margin: 0;
+            font-size: 0.85rem;
+            transition: all 0.2s;
+        }
+
+        .toggle-login-btn.active {
+            background: #3b82f6;
+            color: white;
+            box-shadow: 0 2px 6px rgba(59, 130, 246, 0.2);
+        }
+
+        .toggle-login-btn:hover:not(.active) {
+            background: #e0e7ff;
+            color: #1e3a8a;
+        }
+
+        .otp-field-group {
+            margin-top: 0.8rem;
+        }
+
+        .message {
+            margin-top: 1rem;
+            padding: 0.7rem;
+            border-radius: 1rem;
+            font-size: 0.85rem;
+            text-align: center;
+            background: #fef9e3;
+            color: #b45309;
+            border-left: 3px solid #f59e0b;
+        }
+
+        .message.success {
+            background: #ecfdf5;
+            color: #065f46;
+            border-left-color: #10b981;
+        }
+
+        .message.error {
+            background: #fef2f2;
+            color: #991b1b;
+            border-left-color: #ef4444;
+        }
+
+        .dashboard-info {
+            margin: 1.5rem 0;
+            background: #f9fafb;
+            padding: 1rem;
+            border-radius: 1.2rem;
+            border: 1px solid #edf2f7;
+        }
+
+        .dashboard-info p {
+            color: #1f2a3e;
+            font-size: 1rem;
+            margin-bottom: 0.5rem;
+        }
+
+        /* Logout button – warm red, light theme friendly */
+        .logout-btn {
+            background: #ef4444;
+            margin-top: 1rem;
+        }
+
+        .logout-btn:hover {
+            background: #dc2626;
+            transform: translateY(-1px);
+            box-shadow: 0 6px 14px rgba(220, 38, 38, 0.2);
+        }
+
+        .hidden {
+            display: none;
+        }
+
+        .spinner {
+            display: inline-block;
+            width: 16px;
+            height: 16px;
+            border: 2px solid rgba(255,255,255,0.3);
+            border-radius: 50%;
+            border-top-color: white;
+            animation: spin 0.6s linear infinite;
+            margin-left: 8px;
+        }
+
+        @keyframes spin {
+            to { transform: rotate(360deg); }
+        }
+
+        /* additional light adjustments */
+        .fas, .far {
+            margin-right: 6px;
+        }
+
+        input::placeholder {
+            color: #9ca3af;
+        }
+    </style>
+</head>
+<body>
+<div class="app-container" id="appContainer">
+    <!-- dynamic content injected here -->
+</div>
+
+<script>
+    // ---------- CONFIGURATION ----------
+    // Change base URL if your backend runs on a different port/address
+    const API_BASE = 'http://localhost:8080/api/v1/auth';
+
+    // ---------- DOM Elements ----------
+    let appContainer = document.getElementById('appContainer');
+
+    // ---------- State ----------
+    let currentAuthState = 'unauthenticated'; // 'authenticated' or 'unauthenticated'
+    let activeTab = 'login';     // 'login' or 'signup'
+    let loginMode = 'password';   // 'password' or 'otp'
+    let otpUsernameTemp = '';      // store username when sending OTP
+
+    // ---------- Helper: Show toast / message ----------
+    function showMessage(elementId, message, type = 'error') {
+        const msgDiv = document.getElementById(elementId);
+        if (msgDiv) {
+            msgDiv.textContent = message;
+            msgDiv.className = `message ${type}`;
+            setTimeout(() => {
+                if (msgDiv) msgDiv.style.opacity = '0';
+                setTimeout(() => {
+                    if (msgDiv) msgDiv.textContent = '';
+                    if (msgDiv) msgDiv.className = 'message';
+                    if (msgDiv) msgDiv.style.opacity = '1';
+                }, 300);
+            }, 4000);
+        }
+    }
+
+    // ---------- Token Management ----------
+    function getToken() {
+        return localStorage.getItem('admin_token');
+    }
+
+    function setToken(token) {
+        localStorage.setItem('admin_token', token);
+    }
+
+    function clearToken() {
+        localStorage.removeItem('admin_token');
+    }
+
+    // ---------- API Calls ----------
+    async function signupUser(userData) {
+        const res = await fetch(`${API_BASE}/signup`, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify(userData)
+        });
+        return await res.json();
+    }
+
+    async function loginWithPassword(username, password) {
+        const res = await fetch(`${API_BASE}/login`, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ username, password })
+        });
+        return await res.json();
+    }
+
+    async function sendOtpRequest(username) {
+        const res = await fetch(`${API_BASE}/send-otp`, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ username })
+        });
+        return res.text(); // returns plain string "OTP sent to email"
+    }
+
+    async function verifyOtpRequest(username, otp) {
+        const res = await fetch(`${API_BASE}/verify-otp`, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ username, otp })
+        });
+        return await res.json();
+    }
+
+    async function fetchProfile(token) {
+        const res = await fetch(`${API_BASE}/profile`, {
+            headers: { 'Authorization': `Bearer ${token}` }
+        });
+        if (res.status === 200) {
+            return await res.text();
+        }
+        throw new Error('Unauthorized');
+    }
+
+    async function logoutRequest(token) {
+        const res = await fetch(`${API_BASE}/logout`, {
+            method: 'POST',
+            headers: { 'Authorization': `Bearer ${token}` }
+        });
+        return res.text();
+    }
+
+    // ---------- UI Render Functions ----------
+    function renderUnauthenticated() {
+        const signupActive = activeTab === 'signup';
+        const passwordModeActive = loginMode === 'password';
+
+        appContainer.innerHTML = `
+      <div class="header">
+        <h1><i class="fas fa-shield-alt"></i> Admin Panel</h1>
+        <p>Secure access with password or OTP</p>
+      </div>
+      <div class="tabs">
+        <button class="tab-btn ${!signupActive ? 'active' : ''}" data-tab="login">Login</button>
+        <button class="tab-btn ${signupActive ? 'active' : ''}" data-tab="signup">Signup</button>
+      </div>
+      <div id="authCard" class="form-card">
+        ${signupActive ? renderSignupForm() : renderLoginForm()}
+        <div id="authMessage" class="message"></div>
+      </div>
+    `;
+
+        // attach tab listeners
+        document.querySelectorAll('.tab-btn').forEach(btn => {
+            btn.addEventListener('click', (e) => {
+                const tab = btn.getAttribute('data-tab');
+                if (tab === 'login') activeTab = 'login';
+                else activeTab = 'signup';
+                renderUnauthenticated();
+            });
+        });
+
+        if (!signupActive) {
+            // attach toggle login mode
+            const toggleBtns = document.querySelectorAll('.toggle-login-btn');
+            toggleBtns.forEach(btn => {
+                btn.addEventListener('click', () => {
+                    loginMode = btn.getAttribute('data-mode');
+                    renderUnauthenticated();
+                });
+            });
+
+            // attach form submit handlers for login
+            if (passwordModeActive) {
+                const loginForm = document.getElementById('passwordLoginForm');
+                if (loginForm) {
+                    loginForm.addEventListener('submit', async (e) => {
+                        e.preventDefault();
+                        const username = document.getElementById('loginUsername').value.trim();
+                        const password = document.getElementById('loginPassword').value;
+                        if (!username || !password) {
+                            showMessage('authMessage', 'Username and password required', 'error');
+                            return;
+                        }
+                        showMessage('authMessage', 'Authenticating...', 'success');
+                        try {
+                            const data = await loginWithPassword(username, password);
+                            if (data.status === 200 && data.data) {
+                                setToken(data.data);
+                                await checkAuthAndRender();
+                            } else {
+                                showMessage('authMessage', data.message || 'Login failed', 'error');
+                            }
+                        } catch (err) {
+                            showMessage('authMessage', 'Network error: ' + err.message, 'error');
+                        }
+                    });
+                }
+            } else {
+                // OTP mode
+                const sendOtpBtn = document.getElementById('sendOtpBtn');
+                const verifyOtpBtn = document.getElementById('verifyOtpBtn');
+                const otpUsernameField = document.getElementById('otpUsername');
+                const otpCodeField = document.getElementById('otpCode');
+
+                sendOtpBtn?.addEventListener('click', async () => {
+                    const username = otpUsernameField?.value.trim();
+                    if (!username) {
+                        showMessage('authMessage', 'Username required to send OTP', 'error');
+                        return;
+                    }
+                    showMessage('authMessage', 'Sending OTP...', 'success');
+                    try {
+                        const msg = await sendOtpRequest(username);
+                        otpUsernameTemp = username;
+                        showMessage('authMessage', msg, 'success');
+                    } catch (err) {
+                        showMessage('authMessage', 'Failed to send OTP', 'error');
+                    }
+                });
+
+                verifyOtpBtn?.addEventListener('click', async () => {
+                    const username = otpUsernameField?.value.trim();
+                    const otp = otpCodeField?.value.trim();
+                    if (!username || !otp) {
+                        showMessage('authMessage', 'Username and OTP required', 'error');
+                        return;
+                    }
+                    showMessage('authMessage', 'Verifying OTP...', 'success');
+                    try {
+                        const data = await verifyOtpRequest(username, otp);
+                        if (data.status === 200 && data.data) {
+                            setToken(data.data);
+                            await checkAuthAndRender();
+                        } else {
+                            showMessage('authMessage', data.message || 'Invalid OTP', 'error');
+                        }
+                    } catch (err) {
+                        showMessage('authMessage', 'Verification failed', 'error');
+                    }
+                });
+            }
+        } else {
+            // Signup form handler
+            const signupForm = document.getElementById('signupForm');
+            signupForm?.addEventListener('submit', async (e) => {
+                e.preventDefault();
+                const name = document.getElementById('signupName').value.trim();
+                const email = document.getElementById('signupEmail').value.trim();
+                const username = document.getElementById('signupUsername').value.trim();
+                const password = document.getElementById('signupPassword').value;
+                if (!name || !email || !username || !password) {
+                    showMessage('authMessage', 'All fields are required', 'error');
+                    return;
+                }
+                showMessage('authMessage', 'Creating account...', 'success');
+                try {
+                    const result = await signupUser({ name, email, username, password });
+                    if (result.status === 200 && result.message?.includes('success')) {
+                        showMessage('authMessage', 'Registration successful! Please login.', 'success');
+                        // switch to login tab after 1s
+                        setTimeout(() => {
+                            activeTab = 'login';
+                            renderUnauthenticated();
+                        }, 1500);
+                    } else {
+                        showMessage('authMessage', result.message || 'Registration failed', 'error');
+                    }
+                } catch (err) {
+                    showMessage('authMessage', 'Network error', 'error');
+                }
+            });
+        }
+    }
+
+    function renderSignupForm() {
+        return `
+      <form id="signupForm">
+        <div class="form-group">
+          <label><i class="fas fa-user"></i> Full Name</label>
+          <input type="text" id="signupName" placeholder="John Doe" required>
+        </div>
+        <div class="form-group">
+          <label><i class="fas fa-envelope"></i> Email</label>
+          <input type="email" id="signupEmail" placeholder="admin@example.com" required>
+        </div>
+        <div class="form-group">
+          <label><i class="fas fa-user-circle"></i> Username</label>
+          <input type="text" id="signupUsername" placeholder="admin123" required>
+        </div>
+        <div class="form-group">
+          <label><i class="fas fa-lock"></i> Password</label>
+          <input type="password" id="signupPassword" placeholder="••••••••" required>
+        </div>
+        <button type="submit"><i class="fas fa-user-plus"></i> Sign Up</button>
+      </form>
+    `;
+    }
+
+    function renderLoginForm() {
+        const isPasswordMode = loginMode === 'password';
+        return `
+      <div class="toggle-login">
+        <button type="button" class="toggle-login-btn ${isPasswordMode ? 'active' : ''}" data-mode="password">🔐 Password Login</button>
+        <button type="button" class="toggle-login-btn ${!isPasswordMode ? 'active' : ''}" data-mode="otp">📧 OTP Login</button>
+      </div>
+      ${isPasswordMode ? `
+        <form id="passwordLoginForm">
+          <div class="form-group">
+            <label><i class="fas fa-user"></i> Username</label>
+            <input type="text" id="loginUsername" placeholder="Enter username" required>
+          </div>
+          <div class="form-group">
+            <label><i class="fas fa-lock"></i> Password</label>
+            <input type="password" id="loginPassword" placeholder="••••••••" required>
+          </div>
+          <button type="submit"><i class="fas fa-sign-in-alt"></i> Login</button>
+        </form>
+      ` : `
+        <div class="form-group">
+          <label><i class="fas fa-user"></i> Username</label>
+          <input type="text" id="otpUsername" placeholder="Enter username" autocomplete="off">
+        </div>
+        <button type="button" id="sendOtpBtn" class="secondary-btn"><i class="fas fa-paper-plane"></i> Send OTP</button>
+        <div class="form-group otp-field-group">
+          <label><i class="fas fa-key"></i> One-Time Password</label>
+          <input type="text" id="otpCode" placeholder="6-digit OTP" autocomplete="off">
+        </div>
+        <button type="button" id="verifyOtpBtn"><i class="fas fa-check-circle"></i> Verify & Login</button>
+      `}
+    `;
+    }
+
+    function renderAuthenticated(username, profileMessage) {
+        appContainer.innerHTML = `
+      <div class="dashboard-card">
+        <div class="header">
+          <h1><i class="fas fa-tachometer-alt"></i> Admin Dashboard</h1>
+          <p>Welcome back, <strong>${escapeHtml(username)}</strong></p>
+        </div>
+        <div class="dashboard-info">
+          <p><i class="fas fa-info-circle"></i> ${escapeHtml(profileMessage)}</p>
+          <p><i class="fas fa-shield-alt"></i> You have full administrative privileges.</p>
+        </div>
+        <button id="logoutButton" class="logout-btn"><i class="fas fa-sign-out-alt"></i> Logout</button>
+        <div id="dashboardMessage" class="message"></div>
+      </div>
+    `;
+        document.getElementById('logoutButton')?.addEventListener('click', async () => {
+            const token = getToken();
+            if (token) {
+                try {
+                    await logoutRequest(token);
+                    clearToken();
+                    showDashboardMessage('Logged out successfully', 'success');
+                    setTimeout(() => checkAuthAndRender(), 500);
+                } catch (err) {
+                    showDashboardMessage('Logout error, but token cleared', 'error');
+                    clearToken();
+                    checkAuthAndRender();
+                }
+            } else {
+                clearToken();
+                checkAuthAndRender();
+            }
+        });
+    }
+
+    function showDashboardMessage(msg, type) {
+        const msgDiv = document.getElementById('dashboardMessage');
+        if (msgDiv) {
+            msgDiv.textContent = msg;
+            msgDiv.className = `message ${type}`;
+            setTimeout(() => {
+                if (msgDiv) msgDiv.style.opacity = '0';
+                setTimeout(() => {
+                    if (msgDiv) msgDiv.textContent = '';
+                    if (msgDiv) msgDiv.className = 'message';
+                    if (msgDiv) msgDiv.style.opacity = '1';
+                }, 300);
+            }, 3000);
+        }
+    }
+
+    // ---------- Auth Check & Render ----------
+    async function checkAuthAndRender() {
+        const token = getToken();
+        if (token) {
+            try {
+                const profileMsg = await fetchProfile(token);
+                // extract username from profile message e.g., "Welcome Admin As! admin"
+                let username = "Admin";
+                const match = profileMsg.match(/!(\s*)([a-zA-Z0-9_]+)/);
+                if (match && match[2]) username = match[2];
+                renderAuthenticated(username, profileMsg);
+                currentAuthState = 'authenticated';
+            } catch (err) {
+                // token invalid or expired
+                clearToken();
+                currentAuthState = 'unauthenticated';
+                renderUnauthenticated();
+            }
+        } else {
+            currentAuthState = 'unauthenticated';
+            renderUnauthenticated();
+        }
+    }
+
+    function escapeHtml(str) {
+        if (!str) return '';
+        return str.replace(/[&<>]/g, function(m) {
+            if (m === '&') return '&amp;';
+            if (m === '<') return '&lt;';
+            if (m === '>') return '&gt;';
+            return m;
+        });
+    }
+
+    // ---------- INIT ----------
+    checkAuthAndRender();
+</script>
+</body>
+</html>
